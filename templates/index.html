@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Savor & Bite - Fresh & Delicious Food Delivered{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-content">
+            <h1>Craving Delicious <span>Gourmet Food</span> Delivered Fast?</h1>
+            <p>Explore hundreds of handcrafted dishes from top chefs. Fresh ingredients, lightning-fast delivery to your door.</p>
+
+            <form action="{{ url_for('menu') }}" method="GET" class="hero-search">
+                <input type="text" name="q" placeholder="Search pizza, burgers, biryani, noodles..." required>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            </form>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <h3>30 Mins</h3>
+                    <p>Average Delivery</p>
+                </div>
+                <div class="stat-item">
+                    <h3>100%</h3>
+                    <p>Fresh Ingredients</p>
+                </div>
+                <div class="stat-item">
+                    <h3>4.9 ★</h3>
+                    <p>User Rating</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image-wrapper">
+            <img src="{{ url_for('static', filename='images/pizza_margherita.jpg') }}" alt="Gourmet Food">
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="container">
+    <div class="section-header">
+        <div>
+            <h2>Explore Categories</h2>
+            <p>Browse your favorite cuisines and culinary delights</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-outline">View Full Menu <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="categories-grid">
+        {% for category in categories_list %}
+            <a href="{{ url_for('menu', category=category.id) }}" class="category-card">
+                <img src="{{ url_for('static', filename=category.image_url.replace('static/', '')) }}" alt="{{ category.name }}" class="category-img">
+                <h3><i class="fa-solid {{ category.icon }}"></i> {{ category.name }}</h3>
+                <p>{{ category.description }}</p>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Dishes Section -->
+<section class="container" style="margin-top: 2rem;">
+    <div class="section-header">
+        <div>
+            <h2>Chef's Special Recommendations</h2>
+            <p>Our top-rated dishes loved by thousands of foodies</p>
+        </div>
+    </div>
+
+    <div class="food-grid">
+        {% for item in featured_items %}
+            <div class="food-card">
+                <div class="food-card-img-wrapper">
+                    <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}" alt="{{ item.name }}" class="food-card-img">
+                    <span class="category-badge">{{ item.category_name }}</span>
+                    <span class="availability-badge badge-available"><i class="fa-solid fa-check"></i> Available</span>
+                </div>
+                <div class="food-card-body">
+                    <h3 class="food-card-title"><a href="{{ url_for('food_detail', item_id=item.id) }}">{{ item.name }}</a></h3>
+                    <p class="food-card-desc">{{ item.description }}</p>
+
+                    <div class="food-card-footer">
+                        <div class="price-tag">${{ "%.2f"|format(item.price) }}</div>
+                        <form action="{{ url_for('add_to_cart') }}" method="POST" style="margin:0;">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-cart-plus"></i> Add
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

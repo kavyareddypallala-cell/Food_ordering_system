@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Our Menu - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Explore Our Delicious Menu</h1>
+        <p style="color:var(--text-muted);">Freshly prepared gourmet dishes made with passion and premium ingredients</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filter & Search Bar -->
+    <div class="filter-bar">
+        <div class="category-tabs">
+            <a href="{{ url_for('menu', q=search_query, sort=sort_by) }}" class="tab-btn {% if not selected_category_id %}active{% endif %}">
+                All Items
+            </a>
+            {% for cat in categories_list %}
+                <a href="{{ url_for('menu', category=cat.id, q=search_query, sort=sort_by) }}" class="tab-btn {% if selected_category_id == cat.id %}active{% endif %}">
+                    <i class="fa-solid {{ cat.icon }}"></i> {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <form action="{{ url_for('menu') }}" method="GET" class="search-box">
+            {% if selected_category_id %}
+                <input type="hidden" name="category" value="{{ selected_category_id }}">
+            {% endif %}
+            <input type="hidden" name="sort" value="{{ sort_by }}">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search menu...">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass"></i></button>
+            {% if search_query or selected_category_id %}
+                <a href="{{ url_for('menu') }}" class="btn btn-outline btn-sm" title="Clear Filters"><i class="fa-solid fa-xmark"></i></a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Category Header Info if selected -->
+    {% if selected_category %}
+        <div style="margin-bottom: 2rem; padding: 1.25rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display:flex; align-items:center; gap:1rem;">
+            <div style="font-size: 2.5rem; color: var(--primary);"><i class="fa-solid {{ selected_category.icon }}"></i></div>
+            <div>
+                <h3 style="margin-bottom:0.25rem;">{{ selected_category.name }}</h3>
+                <p style="color:var(--text-muted); margin:0;">{{ selected_category.description }}</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Food Grid -->
+    {% if food_items %}
+        <div class="food-grid">
+            {% for item in food_items %}
+                <div class="food-card">
+                    <div class="food-card-img-wrapper">
+                        <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}" alt="{{ item.name }}" class="food-card-img">
+                        <span class="category-badge">{{ item.category_name }}</span>
+                        {% if item.is_available %}
+                            <span class="availability-badge badge-available"><i class="fa-solid fa-check"></i> Available</span>
+                        {% else %}
+                            <span class="availability-badge badge-unavailable"><i class="fa-solid fa-ban"></i> Sold Out</span>
+                        {% endif %}
+                    </div>
+                    <div class="food-card-body">
+                        <h3 class="food-card-title"><a href="{{ url_for('food_detail', item_id=item.id) }}">{{ item.name }}</a></h3>
+                        <p class="food-card-desc">{{ item.description }}</p>
+
+                        <div class="food-card-footer">
+                            <div class="price-tag">${{ "%.2f"|format(item.price) }}</div>
+                            {% if item.is_available %}
+                                <form action="{{ url_for('add_to_cart') }}" method="POST" style="margin:0;">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fa-solid fa-cart-plus"></i> Add
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled style="opacity:0.6;">Unavailable</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align:center; padding: 4rem 1.5rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 4rem;">
+            <i class="fa-solid fa-bowl-food" style="font-size: 3.5rem; color: var(--text-light); margin-bottom: 1rem;"></i>
+            <h3>No Food Items Found</h3>
+            <p style="color:var(--text-muted); max-width:400px; margin:0.5rem auto 1.5rem;">We couldn't find any dishes matching your search query or selected filter.</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Browse Full Menu</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

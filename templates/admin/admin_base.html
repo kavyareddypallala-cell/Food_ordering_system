@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Portal - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header" style="background-color:var(--secondary); color:#fff;">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1 style="color:#fff;"><i class="fa-solid fa-user-shield" style="color:var(--primary);"></i> Restaurant Administration</h1>
+            <p style="color:var(--text-light);">Manage orders, update menu items, and view user statistics</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-store"></i> Customer View</a>
+    </div>
+</div>
+
+<div class="container admin-layout">
+    <!-- Admin Sidebar Navigation -->
+    <aside class="admin-sidebar">
+        <ul class="admin-nav">
+            <li>
+                <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">
+                    <i class="fa-solid fa-receipt"></i> Manage Orders
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_food_items') }}" class="{% if request.endpoint in ['admin_food_items', 'add_food_item', 'edit_food_item'] %}active{% endif %}">
+                    <i class="fa-solid fa-burger"></i> Food Items Menu
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint == 'admin_users' %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Registered Users
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Admin Section Content -->
+    <section>
+        {% block admin_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

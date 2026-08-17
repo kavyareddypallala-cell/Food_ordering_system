@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 3rem; margin-bottom: 4rem;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-md);">
+        
+        <!-- Image Box -->
+        <div style="border-radius: var(--radius-md); overflow: hidden; height: 380px; background-color: var(--surface-alt);">
+            <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}" alt="{{ item.name }}" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+
+        <!-- Details Box -->
+        <div style="display:flex; flex-direction:column; justify-content:center;">
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+                <span class="category-badge" style="position:static;">{{ item.category_name }}</span>
+                {% if item.is_available %}
+                    <span class="availability-badge badge-available" style="position:static;"><i class="fa-solid fa-check"></i> Available</span>
+                {% else %}
+                    <span class="availability-badge badge-unavailable" style="position:static;"><i class="fa-solid fa-ban"></i> Sold Out</span>
+                {% endif %}
+            </div>
+
+            <h1 style="font-size:2.5rem; margin-bottom:0.75rem;">{{ item.name }}</h1>
+            <div class="price-tag" style="font-size:2rem; color:var(--primary); margin-bottom:1.25rem;">${{ "%.2f"|format(item.price) }}</div>
+            
+            <p style="font-size:1.05rem; color:var(--text-muted); line-height:1.7; margin-bottom:2rem;">
+                {{ item.description }}
+            </p>
+
+            {% if item.is_available %}
+                <form action="{{ url_for('add_to_cart') }}" method="POST">
+                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                    
+                    <div class="form-group" style="margin-bottom:1.5rem;">
+                        <label class="form-label">Select Quantity:</label>
+                        <div class="qty-selector cart-qty-control" style="display:inline-flex;">
+                            <button type="button" class="qty-btn qty-minus">-</button>
+                            <input type="number" name="quantity" value="1" min="1" max="99" class="qty-input">
+                            <button type="button" class="qty-btn qty-plus">+</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Shopping Cart
+                    </button>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary btn-lg" disabled style="opacity:0.6; width:100%;">
+                    Item Currently Unavailable
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Related Items -->
+    {% if related_items %}
+        <div style="margin-top: 4rem;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">More from {{ item.category_name }}</h2>
+            <div class="food-grid">
+                {% for r_item in related_items %}
+                    <div class="food-card">
+                        <div class="food-card-img-wrapper">
+                            <img src="{{ url_for('static', filename=r_item.image_path.replace('static/', '')) }}" alt="{{ r_item.name }}" class="food-card-img">
+                            <span class="category-badge">{{ r_item.category_name }}</span>
+                        </div>
+                        <div class="food-card-body">
+                            <h3 class="food-card-title"><a href="{{ url_for('food_detail', item_id=r_item.id) }}">{{ r_item.name }}</a></h3>
+                            <div class="food-card-footer">
+                                <div class="price-tag">${{ "%.2f"|format(r_item.price) }}</div>
+                                <a href="{{ url_for('food_detail', item_id=r_item.id) }}" class="btn btn-outline btn-sm">View</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

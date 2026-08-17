@@ -1,0 +1,78 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Manage Orders - Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <h2 style="font-size:1.75rem; margin:0;">Manage Customer Orders</h2>
+</div>
+
+<!-- Status Filter Tabs -->
+<div style="margin-bottom:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <a href="{{ url_for('admin_orders') }}" class="tab-btn {% if not current_status %}active{% endif %}">
+        All Orders
+    </a>
+    {% for st in statuses %}
+        <a href="{{ url_for('admin_orders', status=st) }}" class="tab-btn {% if current_status == st %}active{% endif %}">
+            {{ st }}
+        </a>
+    {% endfor %}
+</div>
+
+{% if orders %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer Info</th>
+                    <th>Delivery Address</th>
+                    <th>Total</th>
+                    <th>Current Status</th>
+                    <th>Update Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td style="font-weight:700;">#{{ order.id }}</td>
+                        <td>
+                            <div style="font-weight:600; color:var(--secondary);">{{ order.customer_name }}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fa-solid fa-phone"></i> {{ order.customer_phone }}</div>
+                        </td>
+                        <td style="max-width:220px; font-size:0.85rem; color:var(--text-muted);">
+                            {{ order.delivery_address }}
+                        </td>
+                        <td style="font-weight:700; color:var(--primary);">${{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>
+                            <span class="status-pill status-{{ order.status.lower().replace(' ', '-') }}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('update_order_status', order_id=order.id) }}" method="POST" style="display:flex; gap:0.5rem; margin:0;">
+                                <select name="status" class="form-control" style="padding:0.35rem 0.6rem; font-size:0.85rem;">
+                                    {% for st in statuses %}
+                                        <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('user_order_detail', order_id=order.id) }}" class="btn btn-outline btn-sm">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding:4rem 1.5rem; background-color:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); text-align:center; color:var(--text-muted);">
+        <i class="fa-solid fa-inbox" style="font-size:3rem; color:var(--text-light); margin-bottom:1rem;"></i>
+        <h3>No Orders Found</h3>
+        <p>No customer orders match the selected status filter.</p>
+    </div>
+{% endif %}
+{% endblock %}

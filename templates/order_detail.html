@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Order Details #{{ order.id }} - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>Order Details #{{ order.id }}</h1>
+            <p style="color:var(--text-muted);">Placed on {{ order.created_at }}</p>
+        </div>
+        <a href="{{ url_for('user_orders') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Orders</a>
+    </div>
+</div>
+
+<div class="container" style="margin-bottom:4rem;">
+    <div style="display:grid; grid-template-columns: 1fr 340px; gap:2rem;">
+        
+        <!-- Items Table -->
+        <div style="background-color:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden;">
+            <div style="padding:1.25rem 1.5rem; background-color:var(--surface-alt); border-bottom:1px solid var(--border); font-weight:700;">
+                Itemized Summary
+            </div>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                        <tr>
+                            <td style="font-weight:600; color:var(--secondary);">{{ item.item_name }}</td>
+                            <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td style="font-weight:700; color:var(--secondary);">${{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Order Meta Info -->
+        <div>
+            <div class="summary-card">
+                <h3>Order Status</h3>
+                
+                <div style="margin-bottom:1.5rem; text-align:center; padding:1rem; background-color:var(--surface-alt); border-radius:var(--radius-md);">
+                    <span class="status-pill status-{{ order.status.lower().replace(' ', '-') }}" style="font-size:1rem; padding:0.5rem 1.25rem;">
+                        <i class="fa-solid fa-clock"></i> {{ order.status }}
+                    </span>
+                </div>
+
+                <h4 style="font-size:1rem; margin-bottom:0.75rem;">Delivery Recipient</h4>
+                <p style="margin-bottom:0.25rem; font-weight:600;">{{ order.customer_name }}</p>
+                <p style="margin-bottom:0.5rem; font-size:0.9rem; color:var(--text-muted);"><i class="fa-solid fa-phone"></i> {{ order.customer_phone }}</p>
+                <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.4;"><i class="fa-solid fa-location-dot"></i> {{ order.delivery_address }}</p>
+                
+                {% if order.notes %}
+                    <div style="margin-top:1rem; padding:0.75rem; background-color:var(--warning-bg); border-radius:var(--radius-md); font-size:0.85rem; color:#78350f;">
+                        <strong>Notes:</strong> {{ order.notes }}
+                    </div>
+                {% endif %}
+
+                <div class="summary-row total" style="margin-top:1.5rem;">
+                    <span>Total Paid</span>
+                    <span>${{ "%.2f"|format(order.total_amount) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

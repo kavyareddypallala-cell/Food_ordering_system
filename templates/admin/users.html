@@ -1,0 +1,50 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Registered Users - Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <h2 style="font-size:1.75rem; margin:0;">Registered Users List</h2>
+</div>
+
+{% if users %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Registered Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td style="font-weight:700;">#{{ u.id }}</td>
+                        <td style="font-weight:600; color:var(--secondary);">{{ u.username }}</td>
+                        <td>{{ u.full_name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.phone or '—' }}</td>
+                        <td>
+                            {% if u.role == 'admin' %}
+                                <span class="status-pill status-delivered"><i class="fa-solid fa-shield-halved"></i> Administrator</span>
+                            {% else %}
+                                <span class="status-pill status-confirmed"><i class="fa-solid fa-user"></i> Customer</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size:0.85rem; color:var(--text-muted);">{{ u.created_at }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding:4rem 1.5rem; background-color:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); text-align:center; color:var(--text-muted);">
+        No users found.
+    </div>
+{% endif %}
+{% endblock %}

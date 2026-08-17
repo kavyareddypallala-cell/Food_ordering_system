@@ -1,0 +1,74 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Manage Menu Items - Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <h2 style="font-size:1.75rem; margin:0;">Food Items Menu</h2>
+    <a href="{{ url_for('add_food_item') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Add New Food Item
+    </a>
+</div>
+
+{% if food_items %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in food_items %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}" alt="{{ item.name }}" style="width:48px; height:48px; border-radius:var(--radius-md); object-fit:cover;">
+                        </td>
+                        <td>
+                            <div style="font-weight:700; color:var(--secondary);">{{ item.name }}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted); max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                {{ item.description }}
+                            </div>
+                        </td>
+                        <td><span class="category-badge" style="position:static;">{{ item.category_name }}</span></td>
+                        <td style="font-weight:700; color:var(--primary);">${{ "%.2f"|format(item.price) }}</td>
+                        <td>
+                            <form action="{{ url_for('toggle_food_item_availability', item_id=item.id) }}" method="POST" style="margin:0;">
+                                <button type="submit" class="btn btn-sm {% if item.is_available %}btn-secondary{% else %}btn-outline{% endif %}" title="Click to toggle availability">
+                                    {% if item.is_available %}
+                                        <i class="fa-solid fa-check" style="color:var(--success);"></i> Available
+                                    {% else %}
+                                        <i class="fa-solid fa-ban" style="color:var(--danger);"></i> Unavailable
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:0.5rem;">
+                                <a href="{{ url_for('edit_food_item', item_id=item.id) }}" class="btn btn-outline btn-sm" title="Edit Item">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </a>
+                                <form action="{{ url_for('delete_food_item', item_id=item.id) }}" method="POST" style="margin:0;">
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger-bg);" data-confirm="Are you sure you want to delete '{{ item.name }}'?" title="Delete Item">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding:4rem 1.5rem; background-color:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); text-align:center; color:var(--text-muted);">
+        <h3>No Food Items Found</h3>
+        <p>Click "Add New Food Item" above to add items to your restaurant menu.</p>
+    </div>
+{% endif %}
+{% endblock %}

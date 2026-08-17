@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Delivery Checkout</h1>
+        <p style="color:var(--text-muted);">Confirm your delivery details and place your order</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="checkout-layout">
+        <!-- Delivery Form -->
+        <div class="checkout-card">
+            <h3 style="font-size:1.4rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+                <i class="fa-solid fa-truck-ramp-box" style="color:var(--primary);"></i> Delivery Information
+            </h3>
+
+            <form action="{{ url_for('checkout') }}" method="POST">
+                <div class="form-group">
+                    <label for="customer_name" class="form-label">Full Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" value="{{ user.full_name if user else '' }}" class="form-control" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="customer_phone" class="form-label">Phone Number *</label>
+                    <input type="tel" id="customer_phone" name="customer_phone" value="{{ user.phone if user else '' }}" class="form-control" required placeholder="+1 (555) 019-2831">
+                </div>
+
+                <div class="form-group">
+                    <label for="delivery_address" class="form-label">Delivery Street Address *</label>
+                    <textarea id="delivery_address" name="delivery_address" class="form-control" rows="3" required placeholder="123 Main Street, Apt 4B, City, State, ZIP">{{ user.address if user else '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes" class="form-label">Special Delivery Instructions (Optional)</label>
+                    <input type="text" id="notes" name="notes" class="form-control" placeholder="e.g. Ring doorbell twice, leave at front gate, extra napkins">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:1.5rem;">
+                    <i class="fa-solid fa-circle-check"></i> Place Order Now (${{ "%.2f"|format(cart.total) }})
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div>
+            <div class="summary-card">
+                <h3>Order Items ({{ cart.items_list|length }})</h3>
+
+                <div style="max-height:300px; overflow-y:auto; margin-bottom:1.25rem; padding-right:0.5rem;">
+                    {% for item in cart.items_list %}
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; font-size:0.9rem;">
+                            <div>
+                                <div style="font-weight:600; color:var(--secondary);">{{ item.name }}</div>
+                                <div style="font-size:0.8rem; color:var(--text-muted);">Qty: {{ item.quantity }} × ${{ "%.2f"|format(item.price) }}</div>
+                            </div>
+                            <div style="font-weight:700; color:var(--secondary);">${{ "%.2f"|format(item.subtotal) }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>${{ "%.2f"|format(cart.subtotal) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (8%)</span>
+                    <span>${{ "%.2f"|format(cart.tax) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span>${{ "%.2f"|format(cart.delivery_fee) }}</span>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Grand Total</span>
+                    <span>${{ "%.2f"|format(cart.total) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

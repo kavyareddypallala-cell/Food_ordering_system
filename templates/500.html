@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}500 Server Error - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align:center; padding:6rem 1.5rem;">
+    <div style="font-size:5rem; color:var(--warning); font-weight:800; font-family:'Outfit';">500</div>
+    <h2 style="font-size:2rem; margin-bottom:0.5rem;">Internal Server Error</h2>
+    <p style="color:var(--text-muted); max-width:450px; margin:0 auto 2rem;">Something went wrong on our end. Please try again or return to the main menu.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg"><i class="fa-solid fa-house"></i> Return to Homepage</a>
+</div>
+{% endblock %}

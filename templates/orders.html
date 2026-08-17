@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>My Order History</h1>
+        <p style="color:var(--text-muted);">Track current active orders and view past food purchases</p>
+    </div>
+</div>
+
+<div class="container" style="margin-bottom:4rem;">
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date & Time</th>
+                        <th>Items Count</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td style="font-weight:700; color:var(--secondary);">#{{ order.id }}</td>
+                            <td style="color:var(--text-muted); font-size:0.9rem;">{{ order.created_at }}</td>
+                            <td>{{ order.item_count }} item(s)</td>
+                            <td style="font-weight:700; color:var(--primary);">${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="status-pill status-{{ order.status.lower().replace(' ', '-') }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('user_order_detail', order_id=order.id) }}" class="btn btn-outline btn-sm">
+                                    <i class="fa-solid fa-eye"></i> View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align:center; padding: 5rem 1.5rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <i class="fa-solid fa-clock-rotate-left" style="font-size: 3.5rem; color: var(--text-light); margin-bottom: 1.25rem;"></i>
+            <h2>No Past Orders Found</h2>
+            <p style="color:var(--text-muted); max-width:400px; margin:0.5rem auto 1.5rem;">You haven't placed any orders yet. Check out our menu to order your first meal!</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Browse Menu</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Savor & Bite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Your Shopping Cart</h1>
+        <p style="color:var(--text-muted);">Review your selected items and proceed to order placement</p>
+    </div>
+</div>
+
+<div class="container">
+    {% if cart.items_list %}
+        <div class="cart-layout">
+            <!-- Items Table -->
+            <div>
+                <div class="cart-table-container">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart.items_list %}
+                                <tr>
+                                    <td>
+                                        <div class="cart-item-info">
+                                            <img src="{{ url_for('static', filename=item.image_path.replace('static/', '')) }}" alt="{{ item.name }}" class="cart-item-img">
+                                            <div>
+                                                <h4 style="font-size:1rem; margin-bottom:0.2rem;"><a href="{{ url_for('food_detail', item_id=item.id) }}">{{ item.name }}</a></h4>
+                                                <span style="font-size:0.8rem; color:var(--text-muted);">{{ item.category_name }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight:600;">${{ "%.2f"|format(item.price) }}</td>
+                                    <td>
+                                        <form action="{{ url_for('update_cart') }}" method="POST" class="cart-qty-control">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button type="submit" name="action" value="decrease" class="qty-btn">-</button>
+                                            <input type="number" name="quantity" value="{{ item.quantity }}" class="qty-input" readonly>
+                                            <button type="submit" name="action" value="increase" class="qty-btn">+</button>
+                                        </form>
+                                    </td>
+                                    <td style="font-weight:700; color:var(--secondary);">${{ "%.2f"|format(item.subtotal) }}</td>
+                                    <td>
+                                        <form action="{{ url_for('remove_from_cart') }}" method="POST" style="margin:0;">
+                                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                                            <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:var(--danger-bg);" title="Remove Item">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; margin-top:1.5rem;">
+                    <a href="{{ url_for('menu') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
+                    
+                    <form action="{{ url_for('clear_cart') }}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn btn-secondary btn-sm" data-confirm="Are you sure you want to clear your cart?">
+                            <i class="fa-solid fa-broom"></i> Clear Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+                    
+                    <div class="summary-row">
+                        <span>Items Subtotal</span>
+                        <span>${{ "%.2f"|format(cart.subtotal) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Estimated Tax (8%)</span>
+                        <span>${{ "%.2f"|format(cart.tax) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Standard Delivery</span>
+                        <span>${{ "%.2f"|format(cart.delivery_fee) }}</span>
+                    </div>
+
+                    <div class="summary-row total">
+                        <span>Total Amount</span>
+                        <span>${{ "%.2f"|format(cart.total) }}</span>
+                    </div>
+
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg" style="width:100%; margin-top:1.5rem;">
+                        Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align:center; padding: 5rem 1.5rem; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 4rem;">
+            <i class="fa-solid fa-basket-shopping" style="font-size: 4rem; color: var(--text-light); margin-bottom: 1.25rem;"></i>
+            <h2>Your Shopping Cart is Empty</h2>
+            <p style="color:var(--text-muted); max-width:440px; margin:0.5rem auto 1.75rem;">Looks like you haven't added any items to your cart yet. Explore our delicious menu to find your favorites!</p>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary btn-lg">Explore Menu Now</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

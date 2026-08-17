@@ -1,0 +1,76 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Admin Dashboard - Savor & Bite{% endblock %}
+
+{% block admin_content %}
+<h2 style="font-size:1.75rem; margin-bottom:1.5rem;">System Overview</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-title"><i class="fa-solid fa-dollar-sign" style="color:var(--success);"></i> Total Revenue</div>
+        <div class="stat-card-value">${{ "%.2f"|format(total_sales) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title"><i class="fa-solid fa-bag-shopping" style="color:var(--info);"></i> Total Orders</div>
+        <div class="stat-card-value">{{ total_orders }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title"><i class="fa-solid fa-clock" style="color:var(--warning);"></i> Pending Orders</div>
+        <div class="stat-card-value" style="color:var(--warning);">{{ pending_orders }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title"><i class="fa-solid fa-utensils" style="color:var(--primary);"></i> Food Items</div>
+        <div class="stat-card-value">{{ total_food_items }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-title"><i class="fa-solid fa-users" style="color:#8b5cf6;"></i> Total Customers</div>
+        <div class="stat-card-value">{{ total_users }}</div>
+    </div>
+</div>
+
+<div style="margin-top:2.5rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 style="font-size:1.35rem;">Recent Incoming Orders</h3>
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-outline btn-sm">View All Orders</a>
+    </div>
+
+    {% if recent_orders %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td style="font-weight:700;">#{{ order.id }}</td>
+                            <td>{{ order.customer_name }} ({{ order.username }})</td>
+                            <td style="font-weight:700; color:var(--primary);">${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="status-pill status-{{ order.status.lower().replace(' ', '-') }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td style="color:var(--text-muted); font-size:0.85rem;">{{ order.created_at }}</td>
+                            <td>
+                                <a href="{{ url_for('user_order_detail', order_id=order.id) }}" class="btn btn-outline btn-sm">Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="padding:2.5rem; background-color:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); text-align:center; color:var(--text-muted);">
+            No orders placed yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
